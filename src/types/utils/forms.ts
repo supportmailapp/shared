@@ -70,6 +70,11 @@ export interface ClientStringSelectOption extends IStringSelectOption {
   local?: true;
 }
 
+/**
+ * A file type a file upload field accepts: a category or a dot-prefixed extension.
+ */
+export type FormFileType = "image" | "video" | "audio" | `.${string}`;
+
 export interface IFileUploadComponent extends Omit<IBaseFormComponent<ComponentType.FileUpload>, "placeholder"> {
   /**
    * The label sent in the file thread along with their respective file(s).
@@ -102,6 +107,14 @@ export interface IFileUploadComponent extends Omit<IBaseFormComponent<ComponentT
    * Represents `maxFiles` for the file upload component.
    */
   maxValues?: number;
+  /**
+   * Represents `file_types` for the file upload component.
+   *
+   * Max. entries: 10. Empty or missing means all files are allowed.
+   *
+   * Discord compares only the file extension, so this is no security check.
+   */
+  fileTypes?: FormFileType[];
 }
 
 export type IFormComponent =
