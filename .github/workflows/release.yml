@@ -1,30 +1,18 @@
-name: Publish to GitHub Packages
+name: Attach package tarball to release
 
 on:
   push:
     tags:
       - "v*.*.*"
-  workflow_dispatch:
-    inputs:
-      version:
-        description: "Version to publish (e.g. 1.2.3)"
-        required: false
 
 jobs:
-  publish:
+  release:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-      packages: write
+      contents: write
     env:
-      pnpm_config__auth: |
-        {
-          "https://npm.pkg.github.com": {
-            "@supportmailapp": {
-              "authToken": ${{ toJSON(secrets.GITHUB_TOKEN) }}
-            }
-          }
-        }
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v7
 
@@ -33,11 +21,17 @@ jobs:
           runtime: node@24
           cache: true
 
-      # Manual dispatch with a version input overrides package.json for this
-      # run only. On a normal release, publish the committed package.json version as-is.
-      - if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.version != '' }}
-        run: pnpm version --no-git-tag-version "${{ github.event.inputs.version }}"
+      # Consumers pin the tarball by URL, so tag, version and file name must agree.
+      - name: Check that the tag matches package.json
+        run: test "$TAG" = "v$(node -p 'require("./package.json").version')"
 
       - run: pnpm build
 
-      - run: pnpm publish --no-git-checks
+      - run: pnpm pack
+
+      # The release usually exists already (creating it pushes the tag).
+      # No --clobber: a published tarball must never change, lockfiles hold its hash.
+      - name: Upload tarball
+        run: |
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+          gh release upload "$TAG" "supportmailapp-shared-${TAG#v}.tgz"

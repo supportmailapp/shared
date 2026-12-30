@@ -1,6 +1,6 @@
 # @supportmailapp/shared
 
-Shared TypeScript for the SupportMail Discord bot ecosystem. Published to GitHub Packages, ESM-only, built with [tsdown](https://tsdown.dev). Supersedes the old `sm-types` git submodule over time.
+Shared TypeScript for the SupportMail Discord bot ecosystem. Published as a tarball on each GitHub release, ESM-only, built with [tsdown](https://tsdown.dev). Supersedes the old `sm-types` git submodule over time.
 
 ## Exports
 
@@ -34,27 +34,15 @@ export const UserToken = models.UserToken
 
 ## Installation
 
-Needs a `read:packages` token.
+No registry and no token: depend on the tarball of a [release](https://github.com/supportmailapp/shared/releases) by URL (pnpm, npm and Bun).
 
-**pnpm / npm** — `.npmrc`:
-
-```bash
-@supportmailapp:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```json
+"@supportmailapp/shared": "https://github.com/supportmailapp/shared/releases/download/v0.8.0/supportmailapp-shared-0.8.0.tgz"
 ```
 
-**Bun** — `bunfig.toml`:
+To update, change the version in **both** places of the URL and install again. Version ranges and `outdated` checks do not work with URLs.
 
-```toml
-[install.scopes]
-"@supportmailapp" = { token = "$GITHUB_TOKEN", url = "https://npm.pkg.github.com/" }
-```
-
-If `bunfig.toml` sets `minimumReleaseAge`, exempt this package or fresh publishes are blocked:
-
-```toml
-minimumReleaseAgeExcludes = ["@supportmailapp/shared"]
-```
+Versions up to 0.8.0 are also on GitHub Packages, which needs a `read:packages` token. Newer versions are not published there.
 
 ## Development
 
@@ -67,7 +55,6 @@ pnpm format
 
 ## Publishing
 
-GitHub Actions (`.github/workflows/release.yml`), published with the built-in `GITHUB_TOKEN` — no PAT.
+GitHub Actions (`.github/workflows/release.yml`) builds the package and attaches `supportmailapp-shared-<version>.tgz` to the release.
 
-- **Release** (normal): bump `version` in the commit you tag, create the GitHub release → publishes that version.
-- **Manual dispatch**: run the workflow with a `version` input to override for that run only.
+Bump `version` in the commit you tag, then create the GitHub release `v<version>`. The run fails if tag and version differ. Never replace a published tarball: consumers' lockfiles hold its hash. Release a new version instead.

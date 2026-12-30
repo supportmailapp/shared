@@ -7,9 +7,6 @@
     "type": "git",
     "url": "git+https://github.com/supportmailapp/shared.git"
   },
-  "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
-  },
   "packageManager": "pnpm@12.6.0",
   "scripts": {
     "build": "tsdown",
