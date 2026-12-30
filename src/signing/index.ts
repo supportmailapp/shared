@@ -1,7 +1,8 @@
 // Signed requests between SupportMail services, with replay protection.
 //
 // Web Crypto and web globals only (no `node:` imports, no Buffer), so it runs in
-// CF Workers, Bun, Node and browsers. Same scheme as sm-api's orbit auth:
+// CF Workers, Bun, Node and browsers. The signed message has the same layout as
+// in sm-api's orbit auth, but the signature encoding differs (orbit sends DER):
 //
 //   msg       = METHOD \n path \n timestamp \n nonce \n sha256hex(body)
 //   signature = base64(ECDSA P-256 / SHA-256 over msg), raw r and s (not DER)

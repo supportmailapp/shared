@@ -35,7 +35,7 @@ export const UserToken = models.UserToken
 
 ## Signing
 
-`signRequest` returns the headers `X-Appeals-Timestamp`, `X-Appeals-Nonce` and `X-Appeals-Signature`. `verifyRequest` accepts a timestamp within 30 seconds and calls `claimNonce` only for a valid signature. The store behind `claimNonce` must insert atomically and keep the nonce until `expiresAt` (Unix ms). `path` is signed as passed: both sides must use the same string. Keys are base64 DER (PKCS#8 private, SPKI public).
+`signRequest` returns the headers `X-Appeals-Timestamp`, `X-Appeals-Nonce` and `X-Appeals-Signature`. `verifyRequest` accepts a timestamp within 30 seconds and calls `claimNonce` only for a valid signature. The store behind `claimNonce` must insert atomically and keep the nonce until `expiresAt` (Unix ms). `path` is signed as passed: both sides must use the same string. The signature does not cover a query string when callers sign only the pathname (as the example does), so signed endpoints must not take query parameters unless both sides include the query in `path`. Keys are base64 DER (PKCS#8 private, SPKI public).
 
 ```ts
 import { importVerifyKey, verifyRequest } from "@supportmailapp/shared/signing";
