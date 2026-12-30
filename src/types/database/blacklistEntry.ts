@@ -8,9 +8,9 @@ export interface IBlacklistEntry {
   /**
    * Indicates who is blacklisted
    *
-   * - 1 = role
-   * - 2 = user
-   * - 3 = guild
+   * - 0 = role
+   * - 1 = user
+   * - 2 = guild
    */
   _type: EntityType;
   /**

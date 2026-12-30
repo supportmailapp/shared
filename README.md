@@ -37,7 +37,7 @@ export const UserToken = models.UserToken
 No registry and no token: depend on the tarball of a [release](https://github.com/supportmailapp/shared/releases) by URL (pnpm, npm and Bun).
 
 ```json
-"@supportmailapp/shared": "https://github.com/supportmailapp/shared/releases/download/v0.8.1/supportmailapp-shared-0.8.1.tgz"
+"@supportmailapp/shared": "https://github.com/supportmailapp/shared/releases/download/v0.8.2/supportmailapp-shared-0.8.2.tgz"
 ```
 
 To update, change the version in **both** places of the URL and install again. Version ranges and `outdated` checks do not work with URLs.
