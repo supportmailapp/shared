@@ -13,6 +13,7 @@ export * from "./database/user.js";
 export * from "./database/guild.js";
 export * from "./database/message.js";
 export * from "./database/blacklistEntry.js";
+export * from "./database/banRecord.js";
 export * from "./database/ticket.js";
 export * from "./database/report.js";
 export * from "./database/closeRequest.js";
