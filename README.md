@@ -12,6 +12,7 @@ Subpath exports, one per tier:
 | `@supportmailapp/shared/protocol` | `sm-manager` status WebSocket types + guards (`isSnapshot`, `isDelta`, `isRemoval`). Mirrors the Go wire types. The op-code contract itself lives in [`PROTOCOL.md`](PROTOCOL.md) (canonical copy, shipped in the package). |
 | `@supportmailapp/shared/utils`    | Pure portable helpers. Zero env/crypto/IO.                                                                                                        |
 | `@supportmailapp/shared/models`   | Mongoose schema **factories** (not ready-made models). **Server-only** (Node/Bun): uses `node:crypto` and `node:fs`. See below.                   |
+| `@supportmailapp/shared/signing`  | Signed requests with replay protection over Web Crypto. Portable (browser, CF Workers, Bun, Node). See below.                                     |
 
 ## Models: factory boundary
 
@@ -32,12 +33,26 @@ export const UserToken = models.UserToken
   : mongoose.model("UserToken", schema, "userTokens");
 ```
 
+## Signing
+
+`signRequest` returns the headers `X-Appeals-Timestamp`, `X-Appeals-Nonce` and `X-Appeals-Signature`. `verifyRequest` accepts a timestamp within 30 seconds and calls `claimNonce` only for a valid signature. The store behind `claimNonce` must insert atomically and keep the nonce until `expiresAt` (Unix ms). `path` is signed as passed: both sides must use the same string. Keys are base64 DER (PKCS#8 private, SPKI public).
+
+```ts
+import { importVerifyKey, verifyRequest } from "@supportmailapp/shared/signing";
+
+const key = await importVerifyKey(env.APPEALS_PUBLIC_KEY);
+const body = await request.text();
+const path = new URL(request.url).pathname;
+const signed = { method: request.method, path, body, headers: request.headers };
+const result = await verifyRequest(key, signed, claimNonce);
+```
+
 ## Installation
 
 No registry and no token: depend on the tarball of a [release](https://github.com/supportmailapp/shared/releases) by URL (pnpm, npm and Bun).
 
 ```json
-"@supportmailapp/shared": "https://github.com/supportmailapp/shared/releases/download/v0.8.2/supportmailapp-shared-0.8.2.tgz"
+"@supportmailapp/shared": "https://github.com/supportmailapp/shared/releases/download/v0.9.0/supportmailapp-shared-0.9.0.tgz"
 ```
 
 To update, change the version in **both** places of the URL and install again. Version ranges and `outdated` checks do not work with URLs.

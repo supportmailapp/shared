@@ -1,6 +1,6 @@
 {
   "name": "@supportmailapp/shared",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "description": "Shared stuff for SupportMail",
   "type": "module",
   "repository": {
@@ -38,6 +38,7 @@
   "exports": {
     "./models": "./dist/models/index.mjs",
     "./protocol": "./dist/protocol/index.mjs",
+    "./signing": "./dist/signing/index.mjs",
     "./types": "./dist/types/index.mjs",
     "./utils": "./dist/utils/index.mjs",
     "./package.json": "./package.json"
